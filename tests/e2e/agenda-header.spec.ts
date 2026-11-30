@@ -71,7 +71,7 @@ test.describe("agenda header", () => {
 
         await page
             .locator("#agenda")
-            .getByRole("button", { name: "Defer all of tomorrow's tasks to today" })
+            .getByRole("button", { name: "Defer tomorrow's tasks to today" })
             .click();
         await expect(
             page.getByRole("button", { name: "Tomorrow's tasks deferred to today." }),
@@ -107,7 +107,7 @@ test.describe("agenda header", () => {
         await expect(
             page
                 .locator("#agenda")
-                .getByRole("button", { name: "Defer all of tomorrow's tasks to today" }),
+                .getByRole("button", { name: "Defer tomorrow's tasks to today" }),
         ).toBeHidden();
     });
 });

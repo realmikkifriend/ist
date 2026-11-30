@@ -289,11 +289,12 @@ Feature: Agenda
     THEN a schedule modal opens for a specific date and time
     AND confirming defers the task and shows "Task scheduled successfully."
 
-  Scenario: Defer all of tomorrow's tasks to today
+  Scenario: Defer tomorrow's tasks to today
     # e2e: agenda-header.spec.ts › "deferring tomorrow to today moves all of tomorrow's tasks to today"
     GIVEN the tomorrow agenda view is open
     WHEN the user clicks the defer-to-today button in the agenda header
     THEN every task due tomorrow is deferred to today, including routines
+    AND tasks with the tag 'tomorrow-always' are ignored
     AND each task keeps its time of day (timed tasks stay timed, all-day tasks stay all-day)
     AND the success toast "Tomorrow's tasks deferred to today." is shown
     AND the button is present only in the tomorrow view.

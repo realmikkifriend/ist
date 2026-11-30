@@ -23,13 +23,17 @@
 
     /**
      * Defers all tasks due tomorrow to today, keeping each task's time.
+     * Tasks labelled `tomorrow-always` stay on tomorrow's agenda.
      */
     async function deferAllToToday(): Promise<void> {
-        if (agendaData.tasksForDate.length === 0) return;
+        const tasksToDefer = agendaData.tasksForDate.filter(
+            (task) => !task.labels?.includes("tomorrow-always"),
+        );
+        if (tasksToDefer.length === 0) return;
 
         clearPreviousDisplayTask();
         const { success: deferSuccessful, taskUpdates } = await deferTasksToDay(
-            agendaData.tasksForDate,
+            tasksToDefer,
             DateTime.now().startOf("day"),
         );
 
@@ -138,9 +142,9 @@
         {#if isTomorrow}
             <button
                 class="rounded-full p-1 transition-colors duration-200 hover:bg-blue-800"
-                aria-label="Defer all of tomorrow's tasks to today"
+                aria-label="Defer tomorrow's tasks to today"
                 onclick={deferAllToToday}
-                title="Defer all of tomorrow's tasks to today"
+                title="Defer tomorrow's tasks to today"
                 type="button"
             >
                 <Icon class="h-5 w-6" src={Backward} />
