@@ -39,6 +39,22 @@ body {
     font-family: "Clear Sans", sans-serif;
 }
 
+/* ERROR FLASH */
+
+@keyframes error-flash {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+.error-flash {
+    animation: error-flash 600ms ease-out forwards;
+}
+
 /* GENERATED ELEMENTS */
 
 .prose ul,

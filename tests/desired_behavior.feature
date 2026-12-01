@@ -201,13 +201,15 @@ Feature: Done / Defer
   As a user, I want to complete or reschedule the displayed task
   So that the app can move on to what is next.
 
-  Scenario: Display next due task after completing or deferring
+  Scenario: Completing or deferring replaces the displayed task immediately
     # e2e: done-defer.spec.ts › "done and defer advance to the next due task" (done via the Ctrl+Enter shortcut)
+    # e2e: done-defer-transition.spec.ts › "done immediately replaces the displayed task with a skeleton, then shows the next task"
     GIVEN a task is displayed
     WHEN the task is marked done (CTRL+Enter keyboard shortcut or button) or deferred (d key or button)
-    THEN the task is removed from the local list
-    AND the data is refreshed
-    AND the next due task is displayed.
+    THEN the displayed task is immediately replaced by a loading skeleton (no animation)
+    AND the task is removed from the local list
+    AND the skeleton stays until the next due task is determined from the local list, when it is displayed
+    AND the data is refreshed in the background without delaying the display.
 
   Scenario: The defer modal offers time and calendar picking
     # e2e: defer-modal.spec.ts › "timed tasks start on the time tab; number keys and arrow keys work"
@@ -237,10 +239,12 @@ Feature: Done / Defer
   Scenario: Done or defer fails
     # e2e: done-defer.spec.ts › "marking done fails: error toast, displayed task unchanged"
     # e2e: defer-modal.spec.ts › "deferring fails: error toast, displayed task unchanged"
+    # e2e: done-defer-transition.spec.ts › "done failure flashes red, then the first due task is recalculated and displayed"
     GIVEN the displayed task is done or deferred
     WHEN the corresponding Todoist API call fails
     THEN an error toast is shown ("Failed to mark task done." / "Failed to defer task.")
-    AND the displayed task is unchanged.
+    AND the screen flashes red
+    AND the first due task is recalculated and displayed automatically.
 
   Scenario: The displayed task was summoned from the agenda
     GIVEN a task was summoned while an agenda hash was open

@@ -5,6 +5,9 @@ export interface AppStateMutatorsContext {
     changeSelectedContext: (context: { id: string; name: string } | null) => void;
     setTask: (task: Task | null) => void;
     clearPreviousDisplayTask: () => void;
+    startTaskDetermination: () => void;
+    finishTaskDetermination: () => void;
+    flashError: () => void;
     updateTodoistDataResources: (taskUpdates?: TaskUpdates, deletedTaskIds?: string[]) => void;
     handleDataUpdates: (
         updatedTodoistData: UpdateDisplayTaskResult["updatedTodoistData"],

@@ -35,6 +35,19 @@ export const previousDisplayTask: ResettableStore<Task | null> = resettableWrita
 registerStore(previousDisplayTask);
 
 /**
+ * Stores whether the next display task is pending determination (right after a
+ * done or defer command, while the refresh and recompute are in flight).
+ */
+export const displayTaskPending: ResettableStore<boolean> = resettableWritable(false);
+registerStore(displayTaskPending);
+
+/**
+ * Stores the transient red error-flash state (set when a done or defer fails).
+ */
+export const errorFlash: ResettableStore<boolean> = resettableWritable(false);
+registerStore(errorFlash);
+
+/**
  * Stores task activity.
  */
 export const taskActivity = resettablePersisted<TaskActivity[]>("task_activity", [], {

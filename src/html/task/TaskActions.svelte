@@ -11,6 +11,7 @@
     } from "svelte-hero-icons";
     import { success, error } from "../../services/toastService";
     import { handleTaskDefer, handleTaskDone } from "../../services/taskHandlerService";
+    import { debounceState } from "../../services/firstTaskService";
     import type { Task } from "../../types/todoist";
     import type { AppStateMutatorsContext, HandlerMethodsContext } from "../../types/methods";
     import type { TaskActivity } from "../../types/activity";
@@ -23,8 +24,14 @@
         openModal: (modalId: string, props?: Record<string, unknown>) => void;
     } = $props();
 
-    const { clearPreviousDisplayTask, updateTodoistDataResources, addTaskActivityEntry } =
-        getContext<AppStateMutatorsContext>("appStateMutators");
+    const {
+        clearPreviousDisplayTask,
+        updateTodoistDataResources,
+        addTaskActivityEntry,
+        startTaskDetermination,
+        finishTaskDetermination,
+        flashError,
+    } = getContext<AppStateMutatorsContext>("appStateMutators");
 
     const { handleRefresh, updateDisplayedTask } =
         getContext<HandlerMethodsContext>("handlerMethods");
@@ -36,6 +43,8 @@
     const onDone = async (task: Task): Promise<void> => {
         if (task.summoned && task.summoned !== "#") window.location.hash = String(task.summoned);
         clearPreviousDisplayTask();
+        debounceState.clearDebounceTimeout();
+        startTaskDetermination();
 
         const { success: doneSuccessful, taskId } = await handleTaskDone(task);
 
@@ -52,11 +61,14 @@
             addTaskActivityEntry(newActivityEntry);
 
             success("Task marked done.");
-            await handleRefresh();
-            await updateDisplayedTask();
+            void handleRefresh(); // Background sync; the display is determined from the local list
         } else {
             error("Failed to mark task done.");
+            flashError();
         }
+
+        await updateDisplayedTask();
+        finishTaskDetermination();
     };
 
     /**
@@ -73,17 +85,22 @@
         }
 
         clearPreviousDisplayTask();
+        debounceState.clearDebounceTimeout();
+        startTaskDetermination();
         const { success: deferSuccessful, taskUpdates: deferredTaskUpdates } =
             await handleTaskDefer([[deferredTask, time]]);
 
         if (deferSuccessful) {
             updateTodoistDataResources(deferredTaskUpdates);
             success("Task deferred successfully.");
-            await handleRefresh(); // Refresh data after task is deferred
-            await updateDisplayedTask();
+            void handleRefresh(); // Background sync; the display is determined from the local list
         } else {
             error("Failed to defer task.");
+            flashError();
         }
+
+        await updateDisplayedTask();
+        finishTaskDetermination();
     };
 </script>
 

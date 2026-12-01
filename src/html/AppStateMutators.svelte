@@ -1,6 +1,13 @@
 <script lang="ts">
     import { setContext } from "svelte";
-    import { todoistData, displayTask, previousDisplayTask, taskActivity } from "../stores/stores";
+    import {
+        todoistData,
+        displayTask,
+        previousDisplayTask,
+        displayTaskPending,
+        errorFlash,
+        taskActivity,
+    } from "../stores/stores";
     import { userSettings } from "../stores/interface";
     import { calculateUpdatedTaskResources } from "../utils/processUtils";
     import { newFirstTask, clearToasts } from "../services/toastService";
@@ -89,10 +96,37 @@
         }
     };
 
+    /**
+     * Marks the display task as pending determination (the skeleton is shown).
+     */
+    const startTaskDetermination = (): void => {
+        displayTaskPending.set(true);
+    };
+
+    /**
+     * Marks the display task determination as finished.
+     */
+    const finishTaskDetermination = (): void => {
+        displayTaskPending.set(false);
+    };
+
+    /**
+     * Flashes the screen red; the flash clears itself after the animation.
+     */
+    const flashError = (): void => {
+        errorFlash.set(true);
+        setTimeout(() => {
+            errorFlash.set(false);
+        }, 600);
+    };
+
     setContext("appStateMutators", {
         changeSelectedContext,
         setTask,
         clearPreviousDisplayTask,
+        startTaskDetermination,
+        finishTaskDetermination,
+        flashError,
         updateTodoistDataResources,
         handleDataUpdates,
         addTaskActivityEntry,

@@ -1,8 +1,15 @@
 <script lang="ts">
-    import { todoistData, todoistError, displayTask } from "../stores/stores";
+    import {
+        displayTask,
+        displayTaskPending,
+        errorFlash,
+        todoistData,
+        todoistError,
+    } from "../stores/stores";
     import { error as showError } from "../services/toastService";
     import NoTasks from "./NoTasks.svelte";
     import TaskDisplay from "./task/TaskDisplay.svelte";
+    import TaskSkeleton from "./task/TaskSkeleton.svelte";
     import type { PromiseProp } from "../types/interface";
 
     let { dataPromise }: PromiseProp = $props();
@@ -14,11 +21,17 @@
     });
 </script>
 
+{#if $errorFlash}
+    <div class="bg-error error-flash pointer-events-none fixed inset-0 z-50"></div>
+{/if}
+
 {#await dataPromise}
     <div class="hero">Loading...</div>
 {:then}
     {#if $todoistData.tasks}
-        {#if $displayTask}
+        {#if $displayTaskPending}
+            <TaskSkeleton />
+        {:else if $displayTask}
             {#key $displayTask.id}
                 <TaskDisplay task={$displayTask} />
             {/key}
