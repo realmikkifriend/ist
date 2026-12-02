@@ -97,16 +97,34 @@
     };
 
     /**
-     * Marks the display task as pending determination (the skeleton is shown).
+     * Delay before a pending determination shows the skeleton; determinations
+     * that finish sooner swap the display directly, without a skeleton flash.
+     */
+    const SKELETON_DELAY_MS = 50;
+
+    let skeletonTimerId: ReturnType<typeof setTimeout> | null = null;
+
+    /**
+     * Marks the display task as pending determination; the skeleton is shown
+     * only if the determination is still pending after SKELETON_DELAY_MS.
      */
     const startTaskDetermination = (): void => {
-        displayTaskPending.set(true);
+        if (skeletonTimerId === null) {
+            skeletonTimerId = setTimeout(() => {
+                skeletonTimerId = null;
+                displayTaskPending.set(true);
+            }, SKELETON_DELAY_MS);
+        }
     };
 
     /**
-     * Marks the display task determination as finished.
+     * Marks the display task determination as finished (skeleton removed).
      */
     const finishTaskDetermination = (): void => {
+        if (skeletonTimerId !== null) {
+            clearTimeout(skeletonTimerId);
+            skeletonTimerId = null;
+        }
         displayTaskPending.set(false);
     };
 

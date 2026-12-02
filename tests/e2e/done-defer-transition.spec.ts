@@ -3,10 +3,10 @@ import { failTodoistRoutes } from "./mock-failures";
 import { clickDoneButton, loadApp } from "./helpers";
 import { makeScenario } from "./scenarios";
 
-// Scenario: "Completing or deferring replaces the displayed task immediately"
-// and "Done or defer fails" in tests/desired_behavior.feature.
+// Scenario: "Completing or deferring shows the next due task as soon as it is
+// determined" in tests/desired_behavior.feature.
 test.describe("done & defer transition", () => {
-    test("done immediately replaces the displayed task with a skeleton, then shows the next task", async ({
+    test("done keeps the displayed task until the next task is determined, with a skeleton only on delay", async ({
         page,
     }) => {
         const handle = await loadApp(page, makeScenario());
@@ -26,19 +26,47 @@ test.describe("done & defer transition", () => {
 
         await clickDoneButton(page);
 
-        // The displayed task is replaced by the skeleton immediately (no animation).
-        await expect(page.locator(".task-skeleton")).toBeVisible();
-        await expect(page.getByRole("heading", { name: "Alpha due task" })).toHaveCount(0);
+        // The displayed task stays on screen while the done call is in flight
+        // (no immediate skeleton).
+        expect(await page.locator(".task-skeleton").count()).toBe(0);
+        await expect(page.getByRole("heading", { name: "Alpha due task" })).toBeVisible();
+
+        // The skeleton appears only once determining the next task outlasts
+        // the delay threshold.
+        await expect(page.locator(".task-skeleton")).toBeVisible({ timeout: 2500 });
 
         // The next task is determined from the local list as soon as the done
         // call resolves — before the slow background refresh finishes.
         await expect(page.getByRole("heading", { name: "Beta due task" })).toBeVisible({
-            timeout: 2000,
+            timeout: 2500,
         });
         await expect(page.locator(".task-skeleton")).toBeHidden();
 
         await expect(page.getByRole("button", { name: "Task marked done." })).toBeVisible();
         expect(handle.closes()).toContain("task-alpha");
+    });
+
+    test("the skeleton is not shown when the next task is determined quickly", async ({ page }) => {
+        // Record whether the skeleton ever enters the DOM during the test.
+        await page.addInitScript(() => {
+            new MutationObserver(() => {
+                const el = document.documentElement;
+                if (!el) return;
+                if (!("skeletonShown" in el.dataset)) el.dataset.skeletonShown = "0";
+                if (document.querySelector(".task-skeleton")) el.dataset.skeletonShown = "1";
+            }).observe(document, { childList: true, subtree: true });
+        });
+
+        await loadApp(page, makeScenario());
+        await expect(page.getByRole("heading", { name: "Alpha due task" })).toBeVisible();
+
+        // Let the display debounce expire so the task change is not suppressed.
+        await page.waitForTimeout(2300);
+
+        await clickDoneButton(page);
+        await expect(page.getByRole("heading", { name: "Beta due task" })).toBeVisible();
+
+        expect(await page.evaluate(() => document.documentElement.dataset.skeletonShown)).toBe("0");
     });
 
     test("done failure flashes red, then the first due task is recalculated and displayed", async ({
