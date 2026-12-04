@@ -3,6 +3,7 @@
         displayTask,
         displayTaskPending,
         errorFlash,
+        greyFlash,
         todoistData,
         todoistError,
     } from "../stores/stores";
@@ -23,6 +24,10 @@
 
 {#if $errorFlash}
     <div class="bg-error error-flash pointer-events-none fixed inset-0 z-50"></div>
+{/if}
+
+{#if $greyFlash}
+    <div class="bg-secondary grey-flash pointer-events-none fixed inset-0 z-50"></div>
 {/if}
 
 {#await dataPromise}

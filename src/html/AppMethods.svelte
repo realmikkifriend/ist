@@ -18,6 +18,9 @@
         setTask,
         handleDataUpdates,
         handleTaskDisplay,
+        refreshPreselection,
+        flashGrey,
+        finishTaskDetermination,
     } = getContext<AppStateMutatorsContext>("appStateMutators");
 
     $effect(() => {
@@ -54,14 +57,34 @@
 
     /**
      * Updates the displayed task.
-     * @returns Promise that resolves when the task is updated.
+     * @returns Promise that resolves with the newly displayed task, or null.
      */
-    const updateDisplayedTask = async (): Promise<void> => {
+    const updateDisplayedTask = async (): Promise<Task | null> => {
         const { task, showNewTaskToast, doClearContext, updatedTodoistData } =
             await updateDisplayTask();
 
         handleDataUpdates(updatedTodoistData, doClearContext);
         handleTaskDisplay(task, showNewTaskToast);
+        refreshPreselection();
+        return task;
+    };
+
+    /**
+     * Confirms the displayed task after a done/defer action: recalculates
+     * the first due task from the updated local list and flashes grey when it
+     * differs from the pre-selected task shown at click time.
+     * @param preselected - The pre-selected task shown at click time.
+     * @param actionSucceeded - Whether the Todoist API call succeeded.
+     */
+    const confirmDisplayedTask = async (
+        preselected: Task | null,
+        actionSucceeded: boolean,
+    ): Promise<void> => {
+        const confirmedTask = await updateDisplayedTask();
+        if (actionSucceeded && preselected && confirmedTask?.id !== preselected.id) {
+            flashGrey();
+        }
+        finishTaskDetermination();
     };
 
     /**
@@ -102,6 +125,7 @@
 
         const result = await updateDisplayTask(task);
         setTask(result.task);
+        refreshPreselection();
         return result;
     }
 
@@ -126,6 +150,7 @@
         handleRefresh,
         handleContextChange,
         updateDisplayedTask,
+        confirmDisplayedTask,
         summonTask,
     });
 

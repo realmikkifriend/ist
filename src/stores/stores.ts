@@ -33,7 +33,6 @@ registerStore(displayTask);
  */
 export const previousDisplayTask: ResettableStore<Task | null> = resettableWritable(null);
 registerStore(previousDisplayTask);
-
 /**
  * Stores whether the next display task is pending determination (right after a
  * done or defer command, while the refresh and recompute are in flight).
@@ -42,10 +41,27 @@ export const displayTaskPending: ResettableStore<boolean> = resettableWritable(f
 registerStore(displayTaskPending);
 
 /**
+ * Stores the pre-selected next due task: the first due task after the
+ * currently displayed one, pre-computed (and enriched) alongside the display
+ * so a done/defer can show it instantly. Null when no next task is known
+ * (e.g. the displayed task is the last one).
+ */
+export const nextDisplayTask: ResettableStore<Task | null> = resettableWritable(null);
+registerStore(nextDisplayTask);
+
+/**
  * Stores the transient red error-flash state (set when a done or defer fails).
  */
 export const errorFlash: ResettableStore<boolean> = resettableWritable(false);
 registerStore(errorFlash);
+
+/**
+ * Stores the transient grey substitution-flash state (set when the
+ * server-confirmed next task differs from the pre-selected one shown at click
+ * time).
+ */
+export const greyFlash: ResettableStore<boolean> = resettableWritable(false);
+registerStore(greyFlash);
 
 /**
  * Stores task activity.

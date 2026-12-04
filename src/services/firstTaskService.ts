@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import { todoistData, previousDisplayTask } from "../stores/stores";
+import { todoistData, previousDisplayTask, displayTask, nextDisplayTask } from "../stores/stores";
 import { userSettings } from "../stores/interface";
 import { todoistAccessToken } from "../stores/secret";
 import { handleInitialChecks, enrichTask } from "./taskEnrichmentService";
@@ -67,6 +67,35 @@ export const updateDisplayTask = async (
         doClearContext: doClearContext,
         dueTasks: filteredByContext,
     };
+};
+
+/**
+ * Computes the next due task: the first due task after the currently
+ * displayed one in the context-filtered, sorted due list. Reuses the stored
+ * enriched next task when its id is unchanged; otherwise enriches the new
+ * next task, so a done/defer can display it instantly.
+ * @returns {Promise<Task | null>} The enriched next due task, or null when
+ *   there is none (nothing displayed, or the displayed task is the last one).
+ */
+export const computeNextTask = async (): Promise<Task | null> => {
+    const currentTask = get(displayTask);
+    if (!currentTask) {
+        return null;
+    }
+
+    const { filteredByContext } = getTaskContextData(null, get(todoistData), get(userSettings));
+    const currentIndex = filteredByContext.findIndex((dueTask) => dueTask.id === currentTask.id);
+    const nextTask = currentIndex >= 0 ? (filteredByContext[currentIndex + 1] ?? null) : null;
+    if (!nextTask) {
+        return null;
+    }
+
+    const storedNextTask = get(nextDisplayTask);
+    if (storedNextTask && storedNextTask.id === nextTask.id) {
+        return storedNextTask;
+    }
+
+    return enrichTask(nextTask, get(todoistAccessToken));
 };
 
 /**

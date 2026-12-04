@@ -5,12 +5,15 @@
         displayTask,
         previousDisplayTask,
         displayTaskPending,
+        nextDisplayTask,
         errorFlash,
+        greyFlash,
         taskActivity,
     } from "../stores/stores";
     import { userSettings } from "../stores/interface";
     import { calculateUpdatedTaskResources } from "../utils/processUtils";
     import { newFirstTask, clearToasts } from "../services/toastService";
+    import { computeNextTask } from "../services/firstTaskService";
     import AppMethods from "./AppMethods.svelte";
     import type { Task, UpdateDisplayTaskResult, TaskUpdates } from "../types/todoist";
     import type { TaskActivity } from "../types/activity";
@@ -89,7 +92,10 @@
         }
 
         if (showNewTaskToast && task.id !== $displayTask?.id) {
-            newFirstTask((t) => setTask(t), task);
+            newFirstTask((t) => {
+                setTask(t);
+                refreshPreselection();
+            }, task);
         } else {
             setTask(task);
             clearToasts(undefined, "info");
@@ -138,6 +144,54 @@
         }, 600);
     };
 
+    /**
+     * Displays the pre-selected next task instantly (at done/defer click
+     * time), without touching previousDisplayTask, so the post-action
+     * confirmation recompute neither toasts nor reuses the pre-selection.
+     * @param task - The pre-selected next task to display.
+     */
+    const displayPreselectedTask = (task: Task): void => {
+        displayTask.set(task);
+    };
+
+    /**
+     * Recomputes the pre-selected next task (fire-and-forget) after the
+     * displayed task changed, so the following done/defer can show it
+     * instantly.
+     */
+    const refreshPreselection = (): void => {
+        void computeNextTask().then((nextTask) => nextDisplayTask.set(nextTask));
+    };
+
+    /**
+     * Flashes the screen grey (the pre-selected task was substituted); the
+     * flash clears itself after the animation.
+     */
+    const flashGrey = (): void => {
+        greyFlash.set(true);
+        setTimeout(() => {
+            greyFlash.set(false);
+        }, 600);
+    };
+
+    /**
+     * Shows the pre-selected next task instantly at done/defer click time;
+     * starts the skeleton determination when no next task was pre-computed
+     * (e.g. the task being done/deferred is the last known one).
+     * @returns The pre-selected task shown instantly, or null when the
+     *   skeleton path was taken.
+     */
+    const showPreselectedOrSkeleton = (): Task | null => {
+        const preselected = $nextDisplayTask;
+        if (preselected) {
+            displayPreselectedTask(preselected);
+            refreshPreselection();
+            return preselected;
+        }
+        startTaskDetermination();
+        return null;
+    };
+
     setContext("appStateMutators", {
         changeSelectedContext,
         setTask,
@@ -145,6 +199,10 @@
         startTaskDetermination,
         finishTaskDetermination,
         flashError,
+        flashGrey,
+        displayPreselectedTask,
+        refreshPreselection,
+        showPreselectedOrSkeleton,
         updateTodoistDataResources,
         handleDataUpdates,
         addTaskActivityEntry,

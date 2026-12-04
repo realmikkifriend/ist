@@ -39,9 +39,9 @@ body {
     font-family: "Clear Sans", sans-serif;
 }
 
-/* ERROR FLASH */
+/* FLASHES */
 
-@keyframes error-flash {
+@keyframes flash-fade {
     from {
         opacity: 0.5;
     }
@@ -51,8 +51,9 @@ body {
     }
 }
 
-.error-flash {
-    animation: error-flash 600ms ease-out forwards;
+.error-flash,
+.grey-flash {
+    animation: flash-fade 600ms ease-out forwards;
 }
 
 /* GENERATED ELEMENTS */

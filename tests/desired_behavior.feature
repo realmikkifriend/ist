@@ -201,16 +201,18 @@ Feature: Done / Defer
   As a user, I want to complete or reschedule the displayed task
   So that the app can move on to what is next.
 
-  Scenario: Completing or deferring shows the next due task as soon as it is determined
+  Scenario: Completing or deferring instantly shows the pre-selected next due task
     # e2e: done-defer.spec.ts › "done and defer advance to the next due task" (done via the Ctrl+Enter shortcut)
-    # e2e: done-defer-transition.spec.ts › "done keeps the displayed task until the next task is determined, with a skeleton only on delay"
-    # e2e: done-defer-transition.spec.ts › "the skeleton is not shown when the next task is determined quickly"
+    # e2e: done-defer-transition.spec.ts › "done shows the pre-selected next task instantly, without a skeleton"
+    # e2e: done-defer-transition.spec.ts › "the skeleton is shown when the next task was not pre-computed"
+    # e2e: done-defer-transition.spec.ts › "a server-confirmed next task that differs flashes grey and substitutes"
     GIVEN a task is displayed
+    AND the next due task is pre-computed (enriched) alongside the displayed task
     WHEN the task is marked done (CTRL+Enter keyboard shortcut or button) or deferred (d key or button)
-    THEN the displayed task stays on screen while the action is sent (no skeleton flash)
+    THEN the pre-selected next due task is displayed instantly (no skeleton flash)
+    AND a loading skeleton is shown only when no next due task was pre-computed (e.g. the done/deferred task was the last known one, while the API calls may reveal more)
     AND the task is removed from the local list once the action succeeds
-    AND the next due task is displayed as soon as it is determined from the local list
-    AND a loading skeleton is shown only if determining the next due task takes longer than a short delay threshold
+    AND if the server-confirmed next due task differs from the pre-selected one, the screen flashes grey and the correct task is substituted
     AND the data is refreshed in the background without delaying the display.
 
   Scenario: The defer modal offers time and calendar picking

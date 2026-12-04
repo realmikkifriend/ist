@@ -8,6 +8,10 @@ export interface AppStateMutatorsContext {
     startTaskDetermination: () => void;
     finishTaskDetermination: () => void;
     flashError: () => void;
+    flashGrey: () => void;
+    displayPreselectedTask: (task: Task) => void;
+    refreshPreselection: () => void;
+    showPreselectedOrSkeleton: () => Task | null;
     updateTodoistDataResources: (taskUpdates?: TaskUpdates, deletedTaskIds?: string[]) => void;
     handleDataUpdates: (
         updatedTodoistData: UpdateDisplayTaskResult["updatedTodoistData"],
@@ -20,6 +24,7 @@ export interface AppStateMutatorsContext {
 export interface HandlerMethodsContext {
     handleRefresh: () => Promise<void>;
     handleContextChange: (contextId: string | null) => void;
-    updateDisplayedTask: () => Promise<void>;
+    updateDisplayedTask: () => Promise<Task | null>;
     summonTask: (task: Task) => Promise<UpdateDisplayTaskResult>;
+    confirmDisplayedTask: (preselected: Task | null, actionSucceeded: boolean) => Promise<void>;
 }

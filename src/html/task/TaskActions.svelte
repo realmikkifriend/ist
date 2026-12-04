@@ -28,12 +28,11 @@
         clearPreviousDisplayTask,
         updateTodoistDataResources,
         addTaskActivityEntry,
-        startTaskDetermination,
-        finishTaskDetermination,
         flashError,
+        showPreselectedOrSkeleton,
     } = getContext<AppStateMutatorsContext>("appStateMutators");
 
-    const { handleRefresh, updateDisplayedTask } =
+    const { handleRefresh, confirmDisplayedTask } =
         getContext<HandlerMethodsContext>("handlerMethods");
 
     /**
@@ -44,7 +43,7 @@
         if (task.summoned && task.summoned !== "#") window.location.hash = String(task.summoned);
         clearPreviousDisplayTask();
         debounceState.clearDebounceTimeout();
-        startTaskDetermination();
+        const preselected = showPreselectedOrSkeleton();
 
         const { success: doneSuccessful, taskId } = await handleTaskDone(task);
 
@@ -67,8 +66,7 @@
             flashError();
         }
 
-        await updateDisplayedTask();
-        finishTaskDetermination();
+        await confirmDisplayedTask(preselected, doneSuccessful);
     };
 
     /**
@@ -86,7 +84,7 @@
 
         clearPreviousDisplayTask();
         debounceState.clearDebounceTimeout();
-        startTaskDetermination();
+        const preselected = showPreselectedOrSkeleton();
         const { success: deferSuccessful, taskUpdates: deferredTaskUpdates } =
             await handleTaskDefer([[deferredTask, time]]);
 
@@ -99,8 +97,7 @@
             flashError();
         }
 
-        await updateDisplayedTask();
-        finishTaskDetermination();
+        await confirmDisplayedTask(preselected, deferSuccessful);
     };
 </script>
 
