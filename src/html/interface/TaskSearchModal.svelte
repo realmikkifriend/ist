@@ -36,15 +36,24 @@
     }
 
     /**
+     * Summons the task, closes the sidebar and modal, and switches to main view.
+     * @param task - The task to summon.
+     */
+    async function summonAndClose(task: Task): Promise<void> {
+        await summonTask(task);
+        closeSidebar();
+        closeModal();
+        window.location.hash = "";
+    }
+
+    /**
      * Processes typing in search dialog.
      * @param event - Contains the typed input.
      */
     async function handleKeydown(event: KeyboardEvent) {
         event.stopPropagation();
         if (event.key === "Enter" && filteredTasks.length > 0 && searchTerm) {
-            await summonTask(filteredTasks[0]);
-            closeSidebar();
-            closeModal();
+            await summonAndClose(filteredTasks[0]);
         }
     }
 </script>
@@ -82,11 +91,7 @@
                 </div>
                 <button
                     class="btn btn-primary btn-sm"
-                    onclick={async () => {
-                        await summonTask(task);
-                        closeSidebar();
-                        closeModal();
-                    }}
+                    onclick={() => void summonAndClose(task)}
                     tabindex={i + 1}
                     title="summon task"
                     type="button"

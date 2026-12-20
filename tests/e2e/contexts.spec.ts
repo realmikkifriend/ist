@@ -111,29 +111,6 @@ test.describe("contexts", () => {
         await expect(page.getByRole("heading", { name: "Gardening due task" })).toBeVisible();
     });
 
-    test("task search finds non-due tasks and summons the pick", async ({ page }) => {
-        await loadApp(page, makeScenario());
-        await expect(page.getByRole("heading", { name: "Alpha due task" })).toBeVisible();
-
-        await openSidebar(page);
-        await page.keyboard.press("/");
-        const input = page.locator("#task_search_modal_input");
-        await input.fill("delta");
-        await expect(
-            page.locator("#task_search_modal").getByText("Delta tomorrow task"),
-        ).toBeVisible();
-        await input.press("Enter");
-
-        await expect(page.getByRole("heading", { name: "Delta tomorrow task" })).toBeVisible();
-        await expect(input).toBeHidden();
-
-        // A term that matches nothing shows the "No results..." state.
-        await openSidebar(page);
-        await page.keyboard.press("/");
-        await input.fill("zzz");
-        await expect(page.locator("#task_search_modal").getByText("No results...")).toBeVisible();
-    });
-
     test("the sidebar opens and closes with the c key", async ({ page }) => {
         await loadApp(page, makeScenario());
         await expect(page.getByRole("heading", { name: "Alpha due task" })).toBeVisible();

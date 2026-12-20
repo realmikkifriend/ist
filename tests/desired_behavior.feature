@@ -184,11 +184,13 @@ Feature: Contexts
     AND the displayed task is re-evaluated under the new order.
 
   Scenario: Task search
-    # e2e: contexts.spec.ts › "task search finds non-due tasks and summons the pick"
+    # e2e: task-search.spec.ts › "task search finds non-due tasks and summons the pick"
+    # e2e: task-search.spec.ts › "summoning from search switches an open agenda or stats view to the main view"
     GIVEN the user opens the task search modal (/)
     WHEN the user types a search term
     THEN tasks from the full task list (not just due tasks) matching the term are listed
     AND pressing Enter or clicking a result summons that task and closes the modal
+    AND summoning switches to the main view, closing an open agenda or stats view
     AND "No results..." is shown when nothing matches.
 
   Scenario: Context badge
