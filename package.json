@@ -84,7 +84,7 @@
     },
     "overrides": {
         "deepmerge-ts": "^8.0.2",
-        "postcss-selector-parser": "^7.1.6",
+        "postcss-selector-parser": "^7.1.8",
         "undici": "^8.12.2",
         "zod": "^4.6.6",
         "minimatch": "^11.0.8"
